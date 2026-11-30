@@ -1,0 +1,14 @@
+# Dieselben Tests wie der lokale pre-push-Hook (Chrome + WebKit), aber auf GitHub bei jedem Push/Pull Request.
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/run-all.js
