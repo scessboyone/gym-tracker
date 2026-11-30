@@ -139,7 +139,8 @@ const fakeDate = (y, m, d) => `{ const RD = Date, off = new RD(${y}, ${m}, ${d},
       const data = { state: Object.assign(clone(S), { settings: Object.assign(clone(S.settings), { accent: 'pink', theme: 'dark' }) }) };
       importData({ text: async () => JSON.stringify(data) }); // fragt nach – unten bestätigen
     });
-    await page.locator('#dlg [data-dlg="1"]').click(); await page.waitForTimeout(800);
+    await page.locator('#dlg [data-dlg="1"]').click();
+    await page.waitForFunction(() => document.documentElement.dataset.accent === 'pink', null, { timeout: 8000 }).catch(() => {});
     const acc = await page.evaluate(() => [document.documentElement.dataset.accent, document.documentElement.dataset.theme]);
     t(acc[0] === 'pink' && acc[1] === 'dark', `Backup laden: Akzent und Darstellung sofort aktiv (${acc.join(', ')})`);
     await ctx.close();
