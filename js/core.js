@@ -7,10 +7,13 @@
    Daten liegen in IndexedDB (nur auf diesem Gerät).
    ========================================================= */
 
-const APP_VERSION = '1.1.2';
+const APP_VERSION = '1.2.0';
 // Änderungen je Version (neueste zuerst). Nach einem Update zeigt die App nur, was seit der zuletzt gesehenen Version neu ist.
 // Neue Version: oben einen Eintrag { v: APP_VERSION, items: [...] } ergänzen.
 const CHANGELOG = [
+  { v: '1.2.0', items: [
+    'Ersatzplan (z. B. Urlaub, ohne Geräte): im Tab Plan, standardmäßig aus. Mit „Aktivieren“ gilt er statt des Hauptplans, mit Calisthenics-Vorlage zum Loslegen',
+  ] },
   { v: '1.1.2', items: [
     'Training pausieren: Der Pausen-Timer hält jetzt auch an und läuft beim Fortsetzen weiter (abschaltbar unter Mehr → Training)',
   ] },
@@ -188,6 +191,7 @@ const INFO = {
   heat: { t: 'Muskeln', x: 'Die Farbe zeigt, wie viele Sätze ein Muskel bekommen hat. Hauptmuskel zählt ganz, Hilfsmuskel halb.\nPro Woche: unter 6 Sätze wenig, 6 bis unter 12 mittel, ab 12 viel. Bei 4 Wochen gilt das Vierfache.' },
   sets: { t: 'Sätze pro Muskel', x: 'Jeder erledigte Satz zählt für den Hauptmuskel der Übung ganz und für jeden Hilfsmuskel halb.' },
   missing: { t: 'Noch nicht dran', x: 'Muskeln aus deinem Plan, die im gewählten Zeitraum noch keinen Satz bekommen haben, mit einer passenden Übung aus deinem Plan.' },
+  spare: { t: 'Ersatzplan', x: 'Ein zweiter Plan für Zeiten ohne Geräte, z. B. Urlaub. Er ist aus, bis du ihn aktivierst. Dann gilt er überall (Start, Kalender, Training) statt des Hauptplans; der Hauptplan wartet unverändert. Dein Verlauf bleibt immer erhalten.' },
   plan: { t: 'Plan', x: 'Tippe auf einen Tag, um Übungen, Sätze, Wiederholungen und Gewichte zu bearbeiten. Mit den Pfeilen änderst du die Reihenfolge.' },
   muscleEdit: { t: 'Muskeln festlegen', x: 'Muskel antippen: 1× Hauptmuskel (kräftig), 2× Hilfsmuskel (hell), 3× aus.' },
   alts: { t: 'Alternativen', x: 'Zum Beispiel Maschine statt Kurzhanteln, falls etwas besetzt ist. Im Training schaltest du mit dem Pfeil-Knopf neben dem Übungsnamen um.\nSätze und Pause gelten wie bei der Hauptübung, Gewicht, Verlauf und Rekorde werden getrennt geführt.' },
@@ -246,7 +250,7 @@ const repTxt = e => (e.repMin && e.repMax && e.repMin !== e.repMax) ? `${e.repMi
 const kgTxt = w => w ? `${fmtNum(w)} kg` : 'Körpergewicht';
 
 /* ---------- Zustand ---------- */
-let S = { v: 1, plan: { days: [] }, logs: [], body: [], active: null, settings: { rest: 90 } };
+let S = { v: 1, plan: { days: [] }, other: { days: [] }, spare: false, logs: [], body: [], active: null, settings: { rest: 90 } };
 const V = { tab: 'home', sub: null }; // sub = geöffneter Trainingstag im Plan-Editor
 const localImgs = {}; // id -> dataURL
 let saveTimer = null;

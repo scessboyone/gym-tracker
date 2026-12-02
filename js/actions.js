@@ -106,6 +106,17 @@ const actions = {
   },
   tStop() { stopRest(); },
 
+  async spareToggle() {
+    if (S.active) { toast('Erst das laufende Training beenden'); return; }
+    if (!S.spare && !await ask('Ersatzplan aktivieren?', `Er gilt dann statt deines Hauptplans (${pl(S.plan.days.length, 'Tag', 'Tage')}), der unverändert wartet. Zurückwechseln geht jederzeit im Tab Plan. Dein Verlauf bleibt.`, 'Aktivieren')) return;
+    [S.plan, S.other] = [S.other, S.plan]; S.spare = !S.spare; V.sub = null;
+    save(); render(); toast(S.spare ? 'Ersatzplan aktiv' : 'Hauptplan aktiv');
+  },
+  spareTemplate() {
+    const target = S.spare ? 'plan' : 'other';
+    if (S[target].days.length) return;
+    S[target] = spareTemplate(); save(); fillMuscles(); render(); toast('Calisthenics-Vorlage angelegt');
+  },
   addDay() {
     const d = { id: uid(), name: 'Neuer Tag', weekdays: [], exercises: [] };
     S.plan.days.push(d); save(); openSub(d.id);

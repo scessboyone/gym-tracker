@@ -3,19 +3,32 @@
 // Alle Dateien in js/ teilen sich den globalen Bereich; Reihenfolge siehe index.html.
 
 /* ----- Plan ----- */
+// Ersatzplan: S.plan ist immer der aktive Plan, S.other der gerade nicht aktive (S.spare = Ersatzplan ist aktiv)
+function spareBox() {
+  const idle = S.other.days.length;
+  if (S.spare) return `<div class="card"><div class="title">Ersatzplan aktiv${infoBtn('spare')}</div>
+    <div class="sub" style="margin:4px 0 12px">Dein Hauptplan (${pl(idle, 'Tag', 'Tage')}) wartet unverändert.</div>
+    <button class="btn block" data-act="spareToggle">Zurück zum Hauptplan</button></div>`;
+  return `<div class="section-title">Ersatzplan${infoBtn('spare')}</div>
+    <div class="card"><div class="title">Für Urlaub oder ohne Geräte</div>
+    <div class="sub" style="margin:4px 0 12px">Nicht aktiv${SEP}${idle ? pl(idle, 'Tag', 'Tage') : 'noch leer'}</div>
+    ${idle ? '' : '<button class="btn block" data-act="spareTemplate">Calisthenics-Vorlage anlegen</button>'}
+    <button class="btn block" data-act="spareToggle">Ersatzplan aktivieren</button></div>`;
+}
 function renderPlan() {
-  setTop('Plan', '', '<button class="linkbtn" data-act="addDay">+ Tag</button>', S.plan.days.length ? 'plan' : '');
+  setTop(S.spare ? 'Ersatzplan' : 'Plan', '', '<button class="linkbtn" data-act="addDay">+ Tag</button>', S.plan.days.length ? 'plan' : '');
   if (!S.plan.days.length) {
-    return `<div class="empty"><b>Noch keine Trainingstage</b>Leg z. B. „Push“, „Pull“ und „Beine“ an.</div>
+    return `${S.spare ? spareBox() : ''}<div class="empty"><b>Noch keine Trainingstage</b>Leg z. B. „Push“, „Pull“ und „Beine“ an.</div>
       <button class="btn primary block" data-act="addDay">Trainingstag anlegen</button>
-      <label class="btn block">Plan-Datei laden<input type="file" accept="application/json,.json,text/plain,.txt" data-field="importFile" hidden></label>`;
+      ${S.spare ? '<button class="btn block" data-act="spareTemplate">Calisthenics-Vorlage anlegen</button>' : ''}
+      <label class="btn block">Plan-Datei laden<input type="file" accept="application/json,.json,text/plain,.txt" data-field="importFile" hidden></label>${S.spare ? '' : spareBox()}`;
   }
-  return `<div class="list">${S.plan.days.map((d, k) => `<div class="row">
+  return `${S.spare ? spareBox() : ''}<div class="list">${S.plan.days.map((d, k) => `<div class="row">
       <button class="grow" style="text-align:left" data-act="openDay" data-id="${d.id}">
         <div class="title">${esc(d.name)}</div><div class="sub">${(d.weekdays || []).map(i => WD[i]).join(', ') || 'Kein fester Tag'}${SEP}${pl(d.exercises.length, 'Übung', 'Übungen')}</div></button>
       <button class="iconbtn" data-act="moveDay" data-id="${d.id}" data-d="-1" ${k === 0 ? 'disabled' : ''} aria-label="Nach oben">${ICON.up}</button>
       <button class="iconbtn" data-act="moveDay" data-id="${d.id}" data-d="1" ${k === S.plan.days.length - 1 ? 'disabled' : ''} aria-label="Nach unten">${ICON.down}</button>
-    </div>`).join('')}</div>`;
+    </div>`).join('')}</div>${S.spare ? '' : spareBox()}`;
 }
 function renderDayEditor(d) {
   setTop(d.name || 'Trainingstag', `<button class="linkbtn" data-act="back">${ICON.back}Plan</button>`);

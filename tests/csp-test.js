@@ -48,13 +48,19 @@ const URL = process.env.TARGET_URL || 'http://127.0.0.1:8777/';
   t(!blocked.hit && blocked.violations > 0, `Eingeschleuster Code läuft nicht (blockiert: ${blocked.violations} Versuche)`);
 
   // Erlaubte fremde Quellen: Googles Anmeldeskript (für Drive) und die Übungsdatenbank
-  const ext = await page.evaluate(async () => {
-    const before = window.__csp.length;
-    let gis = false, db = false;
-    try { await loadGis(); gis = !!(window.google && google.accounts && google.accounts.oauth2); } catch { /* offline? */ }
-    try { db = (await loadExDb()).length > 0; } catch { /* offline? */ }
-    return { gis, db, newViolations: window.__csp.slice(before) };
-  });
+  // Echtes Netz: bei einem Aussetzer bis zu 3 Versuche (ein Verstoß gegen die Schutzregel dagegen wird nie „wiederholt“)
+  let ext;
+  for (let i = 0; i < 3; i++) {
+    ext = await page.evaluate(async () => {
+      const before = window.__csp.length;
+      let gis = false, db = false;
+      try { await loadGis(); gis = !!(window.google && google.accounts && google.accounts.oauth2); } catch { /* offline? */ }
+      try { db = (await loadExDb()).length > 0; } catch { /* offline? */ }
+      return { gis, db, newViolations: window.__csp.slice(before) };
+    });
+    if ((ext.gis && ext.db) || ext.newViolations.length) break;
+    await page.waitForTimeout(2000);
+  }
   t(ext.gis, 'Googles Anmeldeskript (Drive) darf laden');
   t(ext.db, 'Übungsdatenbank darf laden');
   t(!ext.newViolations.length, `Dabei keine Verstöße${ext.newViolations.length ? ' – ' + ext.newViolations.join(' | ') : ''}`);

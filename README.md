@@ -28,6 +28,7 @@ Trainingsplan-App fürs Handy (PWA), live unter https://scessboyone.github.io/gy
 - Kurze Erklärungen hinter einem i-Knopf im jeweiligen Bereich (Texte in `INFO` in `js/core.js`)
 - iPhone: Safari → Teilen → „Zum Home-Bildschirm“ (Vollbild, eigenes Icon), Backup über „In Dateien sichern“ → iCloud Drive
 - Die App startet leer; Plan als Link oder Datei teilen/übernehmen (Mehr → Plan), ersetzt nur den Plan
+- Ersatzplan (z. B. Urlaub, ohne Geräte) im Tab Plan: standardmäßig aus, mit Calisthenics-Vorlage; „Aktivieren“ tauscht ihn mit dem Hauptplan (`S.plan` = aktiver Plan, `S.other` = wartender, `S.spare` = Ersatzplan aktiv)
 - Tab-Leiste mit verschiebbarer Pille, Wischen zwischen Bereichen, Slide-Animation
 - Rückgängig nach dem Löschen; Muskel-Übersicht (Woche/4 Wochen) im Verlauf, Details „Am meisten“ und „Noch nicht dran“ auf eigener Seite „Muskel-Statistik“
 - Rekorde und „Letzte Trainings“ zeigen die neuesten 3, „Alle anzeigen“ klappt auf
@@ -62,6 +63,7 @@ Trainingsplan-App fürs Handy (PWA), live unter https://scessboyone.github.io/gy
 - iPhone-Startbilder in `icons/splash/`, neu erzeugen mit `tools/make-splash.js`
 
 ## Versionen
+- **1.2.0** (02.12.2026): Ersatzplan im Tab Plan (standardmäßig aus, Calisthenics-Vorlage, Hinweis auf Home), Test `spare-test.js`, `csp-test.js` wiederholt bei Netzaussetzern. Git-Tag `v1.2.0`
 - **1.1.0** (25.11.2026, nach dem ersten echten Gym-Training): allgemeine Pause gilt für alle Übungen (eigene Pause pro Übung optional, Plan-Links bringen keine Pausen mit), Timer zwischen den Übungen abschaltbar, Android-Benachrichtigung mit runterlaufendem Pausen-Timer, Leiste im minimierten Training, Übung auslassen mit Grund, Training nachtragen, Kalendertag gedrückt halten und ziehen, Fenster am Strich wegziehen, alle 876 Übungsanleitungen auf Deutsch. Git-Tag `v1.1.0`
 - **1.0.1**: Backup-Anleitung hinter dem i-Knopf (iPhone/Android)
 - **1.0.0** (25.11.2026): produktiv mit Google-Drive-Backup. Git-Tag `v1.0.0`

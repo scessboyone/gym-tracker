@@ -250,6 +250,18 @@ function fatEx(o, isAlt) {
   if (o.a) e.alts = o.a.map(x => fatEx(x, true));
   return e;
 }
+// Ersatzplan-Vorlage ohne Geräte (Flos Calisthenics-Plan vom 02.12.2026; Gewicht 0 = Körpergewicht)
+function spareTemplate() {
+  const x = (n, d, s, a, b, t, m) => ({ n, d, s, r: [a, b], w: 0, ...(t ? { t } : {}), ...(m ? { m } : {}) });
+  const pike = { p: ['front_deltoids'], s: ['triceps', 'chest'] }, calf = { p: ['calves'], s: [] };
+  const days = [
+    ['Oberkörper', [0], [x('Klimmzüge', 'Pullups', 3, 6, 10, 'Ohne Stange: Rudern unter dem Tisch'), x('Liegestütze', 'Pushups', 4, 6, 10), x('Rudern unter dem Tisch', 'Inverted_Row', 3, 8, 10), x('Pike-Liegestütze', null, 3, 8, 12, '', pike), x('Dips am Stuhl', 'Dips_-_Triceps_Version', 3, 10, 12)]],
+    ['Beine und Bauch', [2], [x('Bulgarian Split Squat', 'Split_Squats', 3, 8, 12, 'Pro Bein, hinterer Fuß auf dem Stuhl'), x('Einbeinige Glute Bridge', 'Single_Leg_Glute_Bridge', 3, 10, 12, 'Pro Bein'), x('Wadenheben einbeinig', null, 3, 15, 20, 'Pro Bein', calf), x('Beinheben liegend', 'Flat_Bench_Lying_Leg_Raise', 3, 12, 15), x('Crunches', 'Crunches', 3, 15, 20)]],
+    ['Oberkörper', [4], [x('Klimmzüge breit', 'Wide-Grip_Rear_Pull-Up', 3, 8, 12), x('Liegestütze mit erhöhten Füßen', 'Push-Ups_With_Feet_Elevated', 4, 8, 12, 'Füße auf dem Stuhl'), x('Rudern unter dem Tisch', 'Inverted_Row', 3, 10, 12), x('Enge Liegestütze', 'Push-Ups_-_Close_Triceps_Position', 2, 8, 12), x('Chin-Ups', 'Chin-Up', 2, 6, 10, 'Untergriff')]],
+    ['Beine, Lats und Bauch', [6], [x('Kniebeugen langsam', 'Bodyweight_Squat', 3, 12, 15, '3 Sekunden runter'), x('Ausfallschritte', 'Bodyweight_Walking_Lunge', 2, 10, 12, 'Pro Bein'), x('Klimmzüge mit engem Griff', 'Pullups', 3, 8, 12), x('Beinheben liegend', 'Flat_Bench_Lying_Leg_Raise', 2, 12, 15), x('Seitliche Crunches', 'Oblique_Crunches_-_On_The_Floor', 2, 12, 15, 'Pro Seite')]],
+  ];
+  return { days: days.map(([n, w, ex]) => ({ id: uid(), name: n, weekdays: w, exercises: ex.map(e => fatEx(e)) })) };
+}
 async function planToLink(plan) {
   const json = JSON.stringify({ v: 1, d: plan.days.map(d => ({ n: d.name, w: d.weekdays || [], x: d.exercises.map(e => slimEx(e)) })) });
   let code = '0.' + b64u(new TextEncoder().encode(json));
@@ -350,7 +362,7 @@ function cleanState(st) {
     if (/^\d{1,15}$/.test(k) && v && typeof v === 'object') cal[k] = { d: optId(v.d) || null, x: v.x === true };
   }
   return {
-    v: 1, plan: cleanPlan(st.plan),
+    v: 1, plan: cleanPlan(st.plan), other: cleanPlan(st.other), spare: st.spare === true,
     logs: (Array.isArray(st.logs) ? st.logs : []).map(cleanLog).sort((a, b) => b.startedAt - a.startedAt),
     body: (Array.isArray(st.body) ? st.body : []).map(p => {
       const o = { t: finite(p && p.t), kg: Math.max(0, finite(p && p.kg)) };
@@ -379,7 +391,7 @@ async function adoptPlan(plan) {
   for (const d of plan.days) for (const e of d.exercises) e.rest = null;
   const n = plan.days.length;
   const names = plan.days.map(d => d.name).join(', ');
-  if (!await ask('Plan übernehmen?', `${n} Trainingstag${n === 1 ? '' : 'e'}: ${names}. ${S.plan.days.length ? 'Dein aktueller Plan wird ersetzt. ' : ''}Dein Verlauf bleibt erhalten.`, 'Übernehmen', !!S.plan.days.length)) return;
+  if (!await ask('Plan übernehmen?', `${n} Trainingstag${n === 1 ? '' : 'e'}: ${names}. ${S.plan.days.length ? (S.spare ? 'Dein Ersatzplan wird ersetzt (der Hauptplan bleibt). ' : 'Dein aktueller Plan wird ersetzt. ') : ''}Dein Verlauf bleibt erhalten.`, 'Übernehmen', !!S.plan.days.length)) return;
   const old = JSON.stringify(S.plan);
   S.plan = plan; save(); selectTab('plan'); warmAll(); fillMuscles(); // selectTab räumt auch offene Unterseiten auf
   if (old !== '{"days":[]}') toast('Plan übernommen', { label: 'Rückgängig', fn: () => { S.plan = JSON.parse(old); save(); render(); toast('Alter Plan wiederhergestellt'); } });

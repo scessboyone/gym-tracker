@@ -115,7 +115,7 @@ function renderHome() {
   let h = `<section class="hello">
     <div class="sub">${esc(dateLabel(Date.now(), true))}</div>
     <h2>Hallo${name ? ', ' + esc(name) : ''}</h2>
-    <p>${line}</p></section>`;
+    <p>${line}</p>${S.spare ? `<p class="sub"><span class="tag">Ersatzplan aktiv</span> statt deines Hauptplans${infoBtn('spare')}</p>` : ''}</section>`;
   // Beim ersten Start: Name, Hell/Dunkel und Akzentfarbe (alles später unter Mehr änderbar)
   if (!name && !S.settings.setupDone) h += `<div class="card setup"><b>Willkommen!</b>
     <div class="sub" style="margin-top:2px">Kurz einrichten – alles lässt sich später unter Mehr ändern.</div>
